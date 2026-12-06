@@ -51,10 +51,27 @@ namespace IRBTModUtils.Patches
                             texture2D = TextureManager.LoadTextureDXT(numArray);
                         else if (TextureManager.IsPNG(numArray) || TextureManager.IsJPG(numArray))
                         {
-                            texture2D = new Texture2D(2, 2, TextureFormat.DXT5, false);
+                            // Unity 6 and 7 refuse a block-compressed (DXT5) texture whose size is not a multiple of 4, so the
+                            // 2x2 DXT5 placeholder throws before LoadImage runs and every PNG/JPG sprite comes back null. Load
+                            // uncompressed, then compress only when the image's own size allows it (same as UCU's fix to the
+                            // game's copy of this method). Older Unity accepted the 2x2 DXT5 placeholder, so behaviour there is unchanged.
+                            texture2D = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                             if (!texture2D.LoadImage(numArray))
                             {
                                 __result = null; __runOriginal = false; return;
+                            }
+                            if (texture2D.width % 4 == 0 && texture2D.height % 4 == 0)
+                            {
+                                Texture2D compressed = new Texture2D(4, 4, TextureFormat.DXT5, false);
+                                if (compressed.LoadImage(numArray))
+                                {
+                                    UnityEngine.Object.Destroy(texture2D);
+                                    texture2D = compressed;
+                                }
+                                else
+                                {
+                                    UnityEngine.Object.Destroy(compressed);
+                                }
                             }
                         }
                         else
