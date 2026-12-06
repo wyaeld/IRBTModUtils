@@ -41,7 +41,7 @@ namespace IRBTModUtils.Logging
                     File.Delete(LogFile);
                 }
 
-                LogStream = File.AppendText(LogFile);
+                LogStream = new StreamWriter(LogFile, true, new System.Text.UTF8Encoding(false), 65535);
                 LogLabel = "<" + logLabel + ">";
 
                 ModOnlyWriter = new ModLogWriter(LogStream, null);
@@ -57,11 +57,6 @@ namespace IRBTModUtils.Logging
 
                 IsNoOp = true;
             }
-
-            LogStream = new StreamWriter(LogFile, true, new System.Text.UTF8Encoding(false), 65535);
-
-            LogLabel = "<" + logLabel + ">";
-
         }
 
         public Nullable<ModLogWriter> Trace
